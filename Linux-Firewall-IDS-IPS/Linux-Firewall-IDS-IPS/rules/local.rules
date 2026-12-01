@@ -1,0 +1,16 @@
+# ============================================================================
+#  Custom Suricata rule  -  Linux Firewall & IDS/IPS lab
+#  Path on the host: /var/lib/suricata/rules/local.rules
+#  Registered in /etc/suricata/suricata.yaml under rule-files: (+ local.rules)
+#
+#  Detects (IDS) / blocks (IPS) unauthorized Telnet - a cleartext, insecure
+#  protocol - from the untrusted zone to the protected internal server.
+#  HOME_NET is set to 10.20.20.0/24, so $EXTERNAL_NET covers the attacker zone.
+#  MITRE ATT&CK: policy violation / insecure remote service (T1021).
+# ============================================================================
+
+# --- IDS version (alert only) ---
+# alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:"CUSTOM Unauthorized Telnet to internal server - cleartext protocol"; flow:to_server; classtype:policy-violation; priority:1; sid:1000001; rev:1;)
+
+# --- IPS version (inline drop) ---  <-- active
+drop tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:"CUSTOM Unauthorized Telnet to internal server - cleartext protocol"; flow:to_server; classtype:policy-violation; priority:1; sid:1000001; rev:1;)
